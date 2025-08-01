@@ -3,7 +3,7 @@ f_embb_outage:
   behavior:
     0.0: { "latency": 5, "bandwith": 400, "loss": 100 }
     6.0: { "latency": 350, "bandwith": 1.0, "loss": 1.0 }
-    10.0: { "latency": 5, "bandwith": 400, "loss": 100 }
+    8.0: { "latency": 5, "bandwith": 400, "loss": 100 }
   transaction_duration: ${simulation.transaction_duration}
   total_capacity: ${simulation.capacity}
   breaking_rate: ${simulation.breaking_rate}

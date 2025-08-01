@@ -3,7 +3,7 @@ f_urllc_outage:
   behavior:
     0.0: { "latency": 4, "bandwith": 50, "loss": 70000 }
     6.0: { "latency": 350, "bandwith": 1.0, "loss": 1.0 }
-    10.0: { "latency": 4, "bandwith": 50, "loss": 70000 }
+    8.0: { "latency": 4, "bandwith": 50, "loss": 70000 }
   transaction_duration: ${simulation.transaction_duration}
   total_capacity: ${simulation.capacity}
   breaking_rate: ${simulation.breaking_rate}

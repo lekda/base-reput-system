@@ -3,7 +3,7 @@ f_mmtc_outage:
   behavior:
     0.0: { "latency": 75, "bandwith": 750, "loss": 60000 }
     6.0: { "latency": 350, "bandwith": 1.0, "loss": 1.0 }
-    10.0: { "latency": 75, "bandwith": 750, "loss": 60000 }
+    8.0: { "latency": 75, "bandwith": 750, "loss": 60000 }
   transaction_duration: ${simulation.transaction_duration}
   total_capacity: ${simulation.capacity}
   breaking_rate: ${simulation.breaking_rate}

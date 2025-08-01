@@ -10,12 +10,9 @@ All the graphs that make it into the paper are located in the notebook located i
 The cell can be ran individually 
 
 ## Re-run the tests
-
-
-## Hydra usage
 Run the project as a python module :
-`python -m reput`
 `python -m reput --config-name fuzzy_config`
+
 
 ## Repository structure
 ```
