@@ -1,0 +1,5 @@
+_target_: reput.decay.double_window
+_partial_: True
+base_win_size: 10.0
+small_win_size: 2.0
+threshold: 0.1

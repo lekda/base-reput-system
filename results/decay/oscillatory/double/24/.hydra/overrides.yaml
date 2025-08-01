@@ -1,0 +1,3 @@
+- reputation/decay=double_window
+- simulation/distribution=oscillating
+- simulation.seed=80

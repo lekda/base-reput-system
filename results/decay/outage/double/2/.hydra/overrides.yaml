@@ -1,0 +1,3 @@
+- reputation/decay=double_window
+- simulation/distribution=outage
+- simulation.seed=58

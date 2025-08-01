@@ -1,0 +1,128 @@
+{
+    "nb_participants": 20,
+    "nb_participants_labels": {
+        "good": 15,
+        "good_deceit_liar": 5
+    },
+    "nb_interactions": 3000,
+    "nb_interactions_labels": {
+        "good": 1997,
+        "good_deceit_liar": 1003
+    },
+    "labels_stats": {
+        "good": {
+            "positive": 1888,
+            "negative": 109,
+            "total": 1997
+        },
+        "good_deceit_liar": {
+            "positive": 952,
+            "negative": 51,
+            "total": 1003
+        }
+    },
+    "peer_stats": {
+        "good_001": {
+            "positive": 87,
+            "negative": 6,
+            "total": 93
+        },
+        "good_002": {
+            "positive": 210,
+            "negative": 14,
+            "total": 224
+        },
+        "good_003": {
+            "positive": 87,
+            "negative": 6,
+            "total": 93
+        },
+        "good_004": {
+            "positive": 26,
+            "negative": 3,
+            "total": 29
+        },
+        "good_005": {
+            "positive": 263,
+            "negative": 15,
+            "total": 278
+        },
+        "good_006": {
+            "positive": 199,
+            "negative": 11,
+            "total": 210
+        },
+        "good_007": {
+            "positive": 102,
+            "negative": 8,
+            "total": 110
+        },
+        "good_008": {
+            "positive": 488,
+            "negative": 21,
+            "total": 509
+        },
+        "good_009": {
+            "positive": 51,
+            "negative": 3,
+            "total": 54
+        },
+        "good_010": {
+            "positive": 115,
+            "negative": 5,
+            "total": 120
+        },
+        "good_011": {
+            "positive": 100,
+            "negative": 4,
+            "total": 104
+        },
+        "good_012": {
+            "positive": 51,
+            "negative": 3,
+            "total": 54
+        },
+        "good_013": {
+            "positive": 24,
+            "negative": 3,
+            "total": 27
+        },
+        "good_014": {
+            "positive": 25,
+            "negative": 4,
+            "total": 29
+        },
+        "good_015": {
+            "positive": 60,
+            "negative": 3,
+            "total": 63
+        },
+        "good_deceit_liar_001": {
+            "positive": 84,
+            "negative": 6,
+            "total": 90
+        },
+        "good_deceit_liar_002": {
+            "positive": 8,
+            "negative": 4,
+            "total": 12
+        },
+        "good_deceit_liar_003": {
+            "positive": 391,
+            "negative": 23,
+            "total": 414
+        },
+        "good_deceit_liar_004": {
+            "positive": 99,
+            "negative": 9,
+            "total": 108
+        },
+        "good_deceit_liar_005": {
+            "positive": 370,
+            "negative": 9,
+            "total": 379
+        }
+    },
+    "peer_control_stats": {},
+    "labels_control_stats": {}
+}

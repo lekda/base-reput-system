@@ -1,0 +1,3 @@
+- simulation/distribution=deceit/good_lie
+- simulation.similarity=False
+- simulation.seed=79

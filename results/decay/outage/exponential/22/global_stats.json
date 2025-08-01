@@ -1,0 +1,128 @@
+{
+    "nb_participants": 20,
+    "nb_participants_labels": {
+        "good": 15,
+        "outage": 5
+    },
+    "nb_interactions": 3000,
+    "nb_interactions_labels": {
+        "good": 2729,
+        "outage": 271
+    },
+    "labels_stats": {
+        "good": {
+            "positive": 2583,
+            "negative": 146,
+            "total": 2729
+        },
+        "outage": {
+            "positive": 216,
+            "negative": 55,
+            "total": 271
+        }
+    },
+    "peer_stats": {
+        "good_001": {
+            "positive": 211,
+            "negative": 10,
+            "total": 221
+        },
+        "good_002": {
+            "positive": 139,
+            "negative": 10,
+            "total": 149
+        },
+        "good_003": {
+            "positive": 163,
+            "negative": 12,
+            "total": 175
+        },
+        "good_004": {
+            "positive": 327,
+            "negative": 13,
+            "total": 340
+        },
+        "good_005": {
+            "positive": 113,
+            "negative": 7,
+            "total": 120
+        },
+        "good_006": {
+            "positive": 180,
+            "negative": 9,
+            "total": 189
+        },
+        "good_007": {
+            "positive": 227,
+            "negative": 13,
+            "total": 240
+        },
+        "good_008": {
+            "positive": 49,
+            "negative": 7,
+            "total": 56
+        },
+        "good_009": {
+            "positive": 347,
+            "negative": 12,
+            "total": 359
+        },
+        "good_010": {
+            "positive": 164,
+            "negative": 13,
+            "total": 177
+        },
+        "good_011": {
+            "positive": 112,
+            "negative": 8,
+            "total": 120
+        },
+        "good_012": {
+            "positive": 132,
+            "negative": 10,
+            "total": 142
+        },
+        "good_013": {
+            "positive": 261,
+            "negative": 11,
+            "total": 272
+        },
+        "good_014": {
+            "positive": 77,
+            "negative": 7,
+            "total": 84
+        },
+        "good_015": {
+            "positive": 81,
+            "negative": 4,
+            "total": 85
+        },
+        "outage_001": {
+            "positive": 105,
+            "negative": 12,
+            "total": 117
+        },
+        "outage_002": {
+            "positive": 63,
+            "negative": 14,
+            "total": 77
+        },
+        "outage_003": {
+            "positive": 18,
+            "negative": 12,
+            "total": 30
+        },
+        "outage_004": {
+            "positive": 8,
+            "negative": 13,
+            "total": 21
+        },
+        "outage_005": {
+            "positive": 22,
+            "negative": 4,
+            "total": 26
+        }
+    },
+    "peer_control_stats": {},
+    "labels_control_stats": {}
+}

@@ -1,0 +1,11 @@
+defaults:
+  - access_topo: base
+  - core_topo: base
+  - core_zones:
+      - dense
+      - scarce
+      - single
+  - access_zones:
+      - dense
+      - mild
+      - scarce

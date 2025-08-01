@@ -1,0 +1,3 @@
+- reputation/decay=exponential_full
+- simulation/distribution=outage
+- simulation.seed=69
