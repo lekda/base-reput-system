@@ -24,9 +24,6 @@ r_sample_nb: 15
 # Wether to use a the reputation system for the simulation
 reput: True
 # ---------------------------------------------------------
-# Wether similarity should be used in the reputation system
-similarity: True
-# ---------------------------------------------------------
 # Wether Fuzzy logic should be used for the simulation
 fuzzy: True
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

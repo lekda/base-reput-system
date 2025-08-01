@@ -19,7 +19,6 @@ networkx = "^3.4.2" # Required by scikit-fuzzy
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.4.1"
-nbstripout = "^0.8.1"
 
 [build-system]
 requires = ["poetry-core"]

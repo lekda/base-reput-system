@@ -5,8 +5,7 @@ import json
 from math import floor
 import statistics
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, OrderedDict, NamedTuple, Tuple, Any
-from dataclasses import dataclass
+from typing import Callable, Dict, Iterable, List, OrderedDict, Tuple, Any
 from omegaconf import OmegaConf
 from unittest import result
 import numpy as np
@@ -20,9 +19,6 @@ from matplotlib.lines import Line2D
 #########################
 
 markers = ["o", "D", "v", "*", "+", "^", "p", ".", "P", "<", ">", "X"]
-
-pos_color = "#1A9988"
-neg_color = "#eb5600"
 
 primary_markers = ["o", "X", "D", "P"]
 secondary_markers = [".", "x", "d", "+"]
@@ -38,52 +34,6 @@ edge_colors = [
 hatches = ["/", "\\", "x", ".", "|", "-", "+", "o", "O", "*"]
 
 
-##########################
-# Plotters plot structure
-##########################
-@dataclass(frozen=True)
-class LineConfig:
-    """
-    Configuration d'une ligne de graphique.
-
-    Attributs :
-    - legend (str) : Legend of the plot.
-    - color (str) : Color of the plot
-    - i_labels (List[str]) : If specified only take into acount the similarity emitted from participants with one of the specified string in their label. To filter only good participant specify "good_0".
-    - k_labels (List[str]) : If specified only take into acount the similarity received from participants with one of the specified string in their label.
-    """
-
-    legend: str
-    color: str
-    i_labels: List[str] = None
-    k_labels: List[str] = None
-
-
-@dataclass(frozen=True)
-class LineInteractionConfig(LineConfig):
-    path: str = ""
-    alpha: float = 1.0
-    linestyle: str = "-"
-
-
-#########################
-# Francisation
-#########################
-def label_in_french(label: str) -> str:
-    label = label.replace("outage", "panne")
-    label = label.replace("oscillating", "oscillatoire")
-    label = label.replace("good", "honnête")
-    return label
-
-
-def decay_in_french(decay: str) -> str:
-    decay = decay.replace("exponential", "exponentielle")
-    decay = decay.replace("single", "simple")
-    decay = decay.replace("adaptive", "adaptatives")
-    decay = decay.replace("random selection", "sélection aléatoire")
-    return decay
-
-
 #########################
 # Matplotlib manipulation
 #########################
@@ -95,16 +45,12 @@ def add_outage_on_plot(
     simulation_end: float = 10,
     bbox_to_anchor=(1.0, 0.98),
     print_legend: bool = True,
-    loc="upper center",
-    ncol: int = 1,
-    linewidth: int = 10,
-    fr: bool = False,
 ):
     online = find_gaps(outage, 0, simulation_end)
     for t_period in outage:
         start, end = t_period
         plt.hlines(
-            linewidth=linewidth,
+            linewidth=10,
             y=y,
             xmin=start,
             xmax=end,
@@ -113,7 +59,7 @@ def add_outage_on_plot(
     for t_period in online:
         start, end = t_period
         plt.hlines(
-            linewidth=linewidth,
+            linewidth=10,
             y=y,
             xmin=start,
             xmax=end,
@@ -122,25 +68,17 @@ def add_outage_on_plot(
     ax.spines["top"].set_visible(False)
     if print_legend:
         legend = ax.legend(
-            loc=loc,
             handles=[
                 Line2D(
                     [0],
                     [0],
                     color="#d62728",
                     lw=5,
-                    label="Panne" if fr else "outage period",
+                    label="outage period",
                 ),
-                Line2D(
-                    [0],
-                    [0],
-                    color="#2ca02c",
-                    lw=5,
-                    label="Service habituel" if fr else "online period",
-                ),
+                Line2D([0], [0], color="#2ca02c", lw=5, label="online period"),
             ],
             bbox_to_anchor=bbox_to_anchor,
-            ncol=ncol,
         )
         ax.add_artist(legend)
 
@@ -219,23 +157,6 @@ def check_paths(*spaths: Path) -> None:
 #########################
 
 
-def subtract_dicts(dict1, dict2):
-    """
-    Subtracts the values of two dictionaries that share the same keys.
-
-    Args:
-        dict1 (dict): The first dictionary.
-        dict2 (dict): The second dictionary to subtract from the first.
-
-    Returns:
-        dict: A new dictionary with the same keys, containing the differences.
-    """
-    if dict1.keys() != dict2.keys():
-        raise ValueError("Dictionaries must have the same keys")
-
-    return {key: dict1[key] - dict2[key] for key in dict1}
-
-
 def merge_dicts(d1: Dict[str, Any], d2: Dict[str, Any]) -> Dict[str, Any]:
     """Recursively merge two nested dict that share the same keys.
 
@@ -295,10 +216,6 @@ def cumulate_dict_key(d):
         cumulative_sum += value
         cumulative_dict[key] = cumulative_sum
     return cumulative_dict
-
-
-def mean_from_dict(d):
-    return statistics.mean(list(d.values()))
 
 
 #########################
@@ -668,161 +585,8 @@ def load_nb_participants_labels(path: Path, multiseed: bool) -> Dict[str, int]:
 
 
 ############################
-# Similarity loaders
-############################
-
-
-def load_similarity_overtime(path: Path, multiseed: bool = False):
-    overtime_stats = load_stats_overtime(path, multiseed=multiseed)
-    return overtime_stats["peer_similarity"]
-
-
-def load_similarity_from_label_overtime(
-    path: Path, i_labels: List[str], multiseed: bool = False
-):
-    """Similarity overtime with filtered source labels according to i_labels
-
-    Args:
-        path (Path): _description_
-        i_labels (List[str]): _description_
-        multiseed (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        _type_: _description_
-    """
-    overtime_stats = load_similarity_overtime(path, multiseed=multiseed)
-    if i_labels:
-        for q in overtime_stats:
-            overtime_stats[q] = {
-                emitter: similarity
-                for emitter, similarity in overtime_stats[q].items()
-                if any(label in emitter for label in i_labels)
-            }
-        if not overtime_stats:
-            Raise(ValueError(f"Label {i_labels} is not present among participants"))
-    return overtime_stats
-
-
-def load_filtered_similarity_overtime(
-    path: Path,
-    i_labels: List[str] = [],
-    k_labels: List[str] = [],
-    multiseed: bool = False,
-) -> Dict[str, List[float]]:
-    """Similarity overtime with filtered destination labels according to k_labels
-    Args:
-        path (Path): _description_
-        i_labels (List[str], optional): _description_. Defaults to [].
-        k_labels (List[str], optional): _description_. Defaults to [].
-        multiseed (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        Dict[str, List[float]]: mean emited similarity per participant for each quartile.
-    """
-    similarity_overtime = load_similarity_from_label_overtime(
-        path, i_labels, multiseed=multiseed
-    )
-    if k_labels:
-        # Only keep participants having k_labels as receiver of similarity.
-        for q in similarity_overtime:
-            for emitter, e_sim in similarity_overtime[q].items():
-                similarity_overtime[q][emitter] = {
-                    receiver: sim
-                    for receiver, sim in e_sim.items()
-                    if any(label in receiver for label in k_labels)
-                }
-        for q in similarity_overtime:
-            similarity_overtime[q] = [
-                mean_from_dict(sim) for sim in similarity_overtime[q].values()
-            ]
-    return similarity_overtime
-
-
-def load_mean_similarity_overtime(
-    path: Path,
-    i_labels: List[str] = [],
-    k_labels: List[str] = [],
-    multiseed: bool = False,
-) -> Dict[str, float]:
-    filtered_similarity_overtime = load_filtered_similarity_overtime(
-        path, i_labels, k_labels, multiseed=multiseed
-    )
-    return {
-        q: statistics.mean(sims) for q, sims in filtered_similarity_overtime.items()
-    }
-
-
-############################
 # Interactions loaders
 ############################
-
-
-def load_interactions_overtime(path: Path, multiseed: bool = False):
-    overtime_stats = load_stats_overtime(path, multiseed=multiseed)
-    return overtime_stats["peer_initiated_interactions"]
-
-
-def load_interactions_from_label_overtime(
-    path: Path, i_labels: List[str], multiseed: bool = False
-):
-    """Similarity overtime with filtered source labels according to i_labels
-
-    Args:
-        path (Path): _description_
-        i_labels (List[str]): _description_
-        multiseed (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        _type_: _description_
-    """
-    overtime_stats = load_interactions_overtime(path, multiseed=multiseed)
-    if i_labels:
-        for q in overtime_stats:
-            overtime_stats[q] = {
-                emitter: interactions
-                for emitter, interactions in overtime_stats[q].items()
-                if any(label in emitter for label in i_labels)
-            }
-        if not overtime_stats:
-            Raise(ValueError(f"Label {i_labels} is not present among participants"))
-    return overtime_stats
-
-
-def load_filtered_mean_interactions_overtime(
-    path: Path,
-    i_labels: List[str] = [],
-    k_labels: List[str] = [],
-    multiseed: bool = False,
-) -> Dict[str, List[int]]:
-    """Mean interactions filtered on source and destination peers.
-
-    Args:
-        path (Path): _description_
-        i_labels (List[str], optional): _description_. Defaults to [].
-        k_labels (List[str], optional): _description_. Defaults to [].
-        multiseed (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        Dict[str, List[int]]: _description_
-    """
-    interactions_overtime = load_interactions_from_label_overtime(
-        path, i_labels, multiseed=multiseed
-    )
-    if k_labels:
-        # Only keep participants having k_labels as receiver of interactions
-        for q in interactions_overtime:
-            for emitter, e_inter in interactions_overtime[q].items():
-                interactions_overtime[q][emitter] = {
-                    receiver: inter
-                    for receiver, inter in e_inter.items()
-                    if any(label in receiver for label in k_labels)
-                }
-    for q in interactions_overtime:
-        interactions_overtime[q] = [
-            mean_from_dict(interactions)
-            for interactions in interactions_overtime[q].values()
-        ]
-    return interactions_overtime
 
 
 def load_nb_interactions_per_peer(path: Path) -> List[int]:
@@ -982,17 +746,15 @@ def load_mean_interactions_overtime(path: Path, multiseed: bool) -> List[int]:
     ]
 
 
-def load_mean_labels_interactions_overtime(
-    path: Path, multiseed: bool
-) -> Dict[str, Dict[str, int]]:
-    """For each label and time period return the mean number of interactions per label.
+def load_mean_labels_interactions_overtime(path: Path, multiseed: bool) -> List[int]:
+    """For each label and time period return the mean number of interactions per participants.
 
     Args:
         path (Path): path of the run containing stats_overtime.json
         multiseed (bool, optional): True if there are multiple seed. Defaults to False.
 
     Returns:
-        Dict[Dict[str,int]]: Mean number of interactions per label on each time period.
+        List[int]: Mean number of interactions per participants on each time period.
     """
     l_stats_overtime = load_labels_stats_overtime(path, multiseed=multiseed)
     l_nb_participants = load_nb_participants_labels(path, multiseed)
@@ -1007,30 +769,6 @@ def load_mean_labels_interactions_overtime(
             for label, stat in lstats.items()
         }
     return l_s_overtime
-
-
-def load_filtered_mean_labels_interactions_overtime(
-    path: Path, multiseed: bool, label_filter: List[str] = []
-) -> Dict[str, Dict[str, int]]:
-    """For each label and time period return the mean number of interactions per label.
-
-    Args:
-        path (Path): path of the run containing stats_overtime.json
-        multiseed (bool, optional): True if there are multiple seed. Defaults to False.
-        label_filter (str, optional): If specified return only the requested labels, must be an exact match. Default to [].
-    Returns:
-        List[int]: Mean number of interactions per participants on each time period.
-    """
-    labels_overtime = load_mean_labels_interactions_overtime(path, multiseed)
-    if label_filter:
-        for q in labels_overtime:
-            labels_overtime[q] = {
-                label: val
-                for label, val in labels_overtime[q].items()
-                if any(l == label for l in label_filter)
-                # if any(l in label for l in label_filter)
-            }
-    return labels_overtime
 
 
 def load_mean_number_of_transaction_category(path: Path):
@@ -1063,18 +801,14 @@ def load_mean_number_of_transaction_category(path: Path):
     pass
 
 
-############################
-# Reputation loader
-############################
 def load_reput_overtime(
-    path: Path, emited: bool = False, emitter_label: str = "", multiseed: bool = False
+    path: Path, emited: bool = False, multiseed: bool = False
 ) -> Dict[str, Dict[str, Dict[str, float]]]:
     """Return the reputation of participants over different time step.
 
     Args:
         path (Path): run path
         emited (bool, optional): Wether the loaded reput should be the received or emited reput. Defaults to False.
-        emitter_label (str, optional): If specified return the reputation orginating from a specific label only. Defaults to "".
         multiseed (bool, optional): Wether the provided path correspond to a multiseed run or not. Defaults to False.
 
     Returns:
@@ -1090,28 +824,13 @@ def load_reput_overtime(
     """
     overtime = load_stats_overtime(path, multiseed)
     reput_overtime = overtime["peer_reputation"]
-    if emitter_label:
-        for q in reput_overtime:
-            reput_overtime[q] = {
-                emitter: reput
-                for emitter, reput in reput_overtime[q].items()
-                if emitter_label in emitter
-            }
-        if not reput_overtime:
-            Raise(
-                ValueError(f"Label {emitter_label} is not present among participants")
-            )
     if emited:
         return reput_overtime
     else:
-        # ça merdoie içi.
         received_reput: Dict[str, Dict[str, Dict[str, float]]] = {}
-        rated_peers: List[str] = list(
-            reput_overtime["q1"][next(iter(reput_overtime["q1"]))].keys()
-        )
         for q in reput_overtime:
             received_reput[q] = {}
-            for receiver in rated_peers:
+            for receiver in reput_overtime[q]:
                 received_reput[q][receiver] = {
                     emiter: reput_overtime[q][emiter][receiver]
                     for emiter in reput_overtime[q]
@@ -1121,11 +840,7 @@ def load_reput_overtime(
 
 
 def load_reput_on_label_overtime(
-    path: Path,
-    label: str,
-    emited: bool = False,
-    emitter_label: str = "",
-    multiseed: bool = False,
+    path: Path, label: str, emited: bool = False, multiseed: bool = False
 ) -> Dict[str, Dict[str, Dict[str, float]]]:
     """Return the reputation of participants over different time step.
 
@@ -1133,7 +848,6 @@ def load_reput_on_label_overtime(
         path (Path): run path.
         label (str): Label that should be in the peer name.
         emited (bool, optional): Wether the loaded reput should be the received or emited reput. Defaults to False.
-        emitter_label (str, optional): If specified return the reputation orginating from a specific label only. Defaults to "".
         multiseed (bool, optional): Wether the provided path correspond to a multiseed run or not. Defaults to False.
 
     Returns:
@@ -1147,7 +861,7 @@ def load_reput_on_label_overtime(
             }
 
     """
-    reput = load_reput_overtime(path, emited, emitter_label, multiseed)
+    reput = load_reput_overtime(path, emited, multiseed)
     reput_label: Dict[str, Dict[str, Dict[str, float]]] = {}
     for q in reput:
         reput_label[q] = {k: v for k, v in reput[q].items() if label in k}
@@ -1159,7 +873,6 @@ def load_mean_reput_on_label_overtime(
     label: str,
     emited: bool = False,
     mean_labels: bool = False,
-    emitter_label: str = "",
     multiseed: bool = False,
 ) -> Dict[str, List[float]]:
     """Return the reputation of participants over different time step.
@@ -1169,7 +882,6 @@ def load_mean_reput_on_label_overtime(
         label (str): Label that should be in the peer name.
         emited (bool, optional): Wether the loaded reput should be the received or emited reput. Defaults to False.
         mean_labels (bool, optional): When true participants sharing the same label are averaged together. Defaults to False.
-        emitter_label (str, optional): If specified return the reputation orginating from a specific label only. Defaults to "".
         multiseed (bool, optional): Wether the provided path correspond to a multiseed run or not. Defaults to False.
 
     Returns:
@@ -1181,7 +893,7 @@ def load_mean_reput_on_label_overtime(
 
     """
     fuzzy = is_fuzzy_run(path)
-    reput = load_reput_on_label_overtime(path, label, emited, emitter_label, multiseed)
+    reput = load_reput_on_label_overtime(path, label, emited, multiseed)
     mean_reput: Dict[str, List[float]] = {}
     for p in reput[next(iter(reput.keys()))]:
         mean_reput[p] = []

@@ -24,15 +24,25 @@ simulation:
 # ------------------------------------
 defaults:
   - _self_
-  - simulation/distribution: fuzzy/fuzzy_vanilla
+  - simulation/distribution: fuzzy
   - simulation/environment: base
   - simulation: fuzzy
   - topology: default
+  - topology/access_topo: dense
+  - topology/access_zones:
+      - dense
+      - mild
+      - scarce
+  - topology/core_topo: base
+  - topology/core_zones:
+      - dense
+      - scarce
+      - single
   - peers:
       - outage
       - good
-      - bad
-  - peers/fuzzy:
+      # - d_outage
+      # - d_good
       - f_embb_bad
       - f_embb_good
       - f_embb_outage
@@ -45,7 +55,7 @@ defaults:
       - f_urllc_good
       - f_urllc_outage
       - f_urllc_oscillating
-
+      - bad
   - reputation/decay: exponential
 # Hydra parallel execution launcher
 # - override hydra/launcher: joblib

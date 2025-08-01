@@ -8,7 +8,6 @@ from typing import Callable, List
 import numpy as np
 from numpy.random import default_rng
 
-from reput import topology
 from reput.topology import AccessNetwork, CoreNetwork
 
 
@@ -37,36 +36,30 @@ def run(cfg: DictConfig) -> None:
     decay_fn = hydra.utils.call(cfg.reputation.decay)
     result_path = Path("./results/")
 
-    # In case of topology
-    if not cfg.topology:
-        environment: Environment = instantiate(
-            cfg.simulation.environment, topology=False
-        )
-    else:
-        i: int = 1
-        access_networks: List[AccessNetwork] = []
-        for access in cfg.topology.access_topo:
-            for _ in range(access.nb_zones):
-                access_networks.append(
-                    hydra.utils.instantiate(access.build_func, id=f"an_{i:02}")
-                )
-                i += 1
+    # Plug hydra instantiated topologies here.
+    i: int = 1
+    access_networks: List[AccessNetwork] = []
+    for access in cfg.topology.access_topo:
+        for _ in range(access.nb_zones):
+            access_networks.append(
+                hydra.utils.instantiate(access.build_func, id=f"an_{i:02}")
+            )
+            i += 1
 
-        i: int = 1
-        core_networks: List[CoreNetwork] = []
-        for core in cfg.topology.core_topo:
-            for _ in range(core.nb_zones):
-                core_networks.append(
-                    hydra.utils.instantiate(core.build_func, id=f"cn_{i:02}")
-                )
-                i += 1
+    i: int = 1
+    core_networks: List[CoreNetwork] = []
+    for core in cfg.topology.core_topo:
+        for _ in range(core.nb_zones):
+            core_networks.append(
+                hydra.utils.instantiate(core.build_func, id=f"cn_{i:02}")
+            )
+            i += 1
 
-        environment: Environment = instantiate(
-            cfg.simulation.environment,
-            topology=True,
-            core_networks=core_networks,
-            access_networks=access_networks,
-        )
+    environment: Environment = instantiate(
+        cfg.simulation.environment,
+        core_networks=core_networks,
+        access_networks=access_networks,
+    )
 
     # Replace this with a custom resolver
     # https://omegaconf.readthedocs.io/en/latest/custom_resolvers.html
@@ -90,8 +83,7 @@ def run(cfg: DictConfig) -> None:
     environment.add_all_peers_as_neighbors()
 
     # Log topology full capacity.
-    if cfg.topology:
-        log_ans_capacity(environment)
+    log_ans_capacity(environment)
 
     environment.run_simulation()
     print_all_stats(environment, result_path)

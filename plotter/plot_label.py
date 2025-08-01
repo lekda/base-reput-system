@@ -101,7 +101,6 @@ def plot_labels_interactions_overtime(
     outpath: str = "",
     small: bool = False,
     print_legend: bool = True,
-    fr: bool = False,
     multiseed=False,
 ):
     """Mean number of interactions per participant of each labels.
@@ -146,14 +145,7 @@ def plot_labels_interactions_overtime(
         c = _p_colors.pop()
         m = _p_markers.pop()
         legend_elements.append(
-            Line2D(
-                [0],
-                [0],
-                color=c,
-                marker=m,
-                lw=2,
-                label=label_in_french(label1) if fr else label1,
-            ),
+            Line2D([0], [0], color=c, marker=m, lw=2, label=label1),
         )
         l_interactions_overtime[label1].insert(0, 0)
         plt.plot(
@@ -169,15 +161,7 @@ def plot_labels_interactions_overtime(
             c = _s_colors.pop()
             m = _s_markers.pop()
             legend_elements.append(
-                Line2D(
-                    [0],
-                    [0],
-                    color=c,
-                    linestyle="--",
-                    marker=m,
-                    lw=2,
-                    label=label_in_french(label2) if fr else label2,
-                ),
+                Line2D([0], [0], color=c, linestyle="--", marker=m, lw=2, label=label2),
             )
             l_interactions_overtime[label2].insert(0, 0)
             plt.plot(
@@ -199,22 +183,18 @@ def plot_labels_interactions_overtime(
             )
             + 2,
             simulation_end=simulation_lenght(path, multiseed),
-            loc="best",
             bbox_to_anchor=(1.0, 0.30) if small else (1.35, 0.50),
             print_legend=print_legend,
-            ncol=1,
-            fr=True,
         )
 
     ax.set_xticks([i for i in range(0, simulation_lenght(path, multiseed) + 1)])
 
     plt.tick_params(labelbottom=False)
-
     if print_legend:
         ax.legend(handles=legend_elements, bbox_to_anchor=(1.0, 0.95))
     plt.title(title)
-    plt.xlabel("Intervalles de temps" if fr else "Time intervals")
-    plt.ylabel("Nombre moyen d'interactions" if fr else "Mean total interactions")
+    plt.xlabel("Time intervals")
+    plt.ylabel("Mean total interactions")
     if outpath:
         plt.savefig(outpath, bbox_inches="tight")
     plt.show()
@@ -242,7 +222,6 @@ def plot_negative_interactions_overtime(
     fuzzy: bool = False,
     outage: List[Tuple[float, float]] = [],
     title: str = "Total negative interactions per time interval",
-    fr: bool = False,
     outpath: Path = "",
 ):
     """
@@ -282,16 +261,14 @@ def plot_negative_interactions_overtime(
             ax,
             outage,
             y=max_y,
-            loc="best",
             simulation_end=simulation_lenght(path, multiseed),
             bbox_to_anchor=(1.0, 0.95),
-            fr=fr,
         )
 
     plt.tick_params(labelbottom=False)
     plt.title(title)
-    plt.xlabel("Intervalles de temps" if fr else "Time intervals")
-    plt.ylabel("Nombre moyen d'interactions" if fr else "Mean total interactions")
+    plt.xlabel("Time intervals")
+    plt.ylabel("Total negative interactions")
     plt.legend(loc="center right")
 
     if outpath:
@@ -305,7 +282,6 @@ def plot_negative_interactions_overtime_no_reput(
     fuzzy: bool = False,
     outage: List[Tuple[float, float]] = [],
     title: str = "Total negative interactions per time interval",
-    fr: bool = False,
     outpath: Path = "",
 ):
     """plot_negative_interactions_overtime but with some legend tuning for readability when adding a no_reput run.
@@ -342,7 +318,7 @@ def plot_negative_interactions_overtime_no_reput(
                 label=label,
             )
             i += 1
-            labels.append(decay_in_french(label) if fr else label)
+            labels.append(label)
             lines.append(l)
         l1 = ax.legend(lines, labels, title=category, bbox_to_anchor=locations.pop(0))
         ax.add_artist(l1)
@@ -359,10 +335,8 @@ def plot_negative_interactions_overtime_no_reput(
 
     plt.tick_params(labelbottom=False)
     plt.title(title)
-    plt.xlabel("Intervalle de temps" if fr else "Time intervals")
-    plt.ylabel(
-        "Total d'interactions négatives" if fr else "Total negative interactions"
-    )
+    plt.xlabel("Time intervals")
+    plt.ylabel("Total negative interactions")
 
     if outpath:
         fig.savefig(outpath)
@@ -428,9 +402,7 @@ def plot_reput_overtime(
     labels_filter: List[str] = [],
     font_size: int = 12,
     outage: List[Tuple[float, float]] = [],
-    emitter_label: str = "",
     multiseed=False,
-    bottom_y=None,
 ):
     """Plot participants reputation overtime.
 
@@ -441,9 +413,7 @@ def plot_reput_overtime(
         labels_filter (List[str], optional): If specified only show participants with one of the specified string in their label.
         fontsize (int, optional): Fontsize used in the graph. Defaults to 12.
         outage (List[Tuple[float,float]]) : Put an emphasis on the forced outage if there are some.
-        emitter_label (str, optional): If specified return the reputation orginating from a specific label only. Defaults to "".
         multiseed (bool, optional): True if there are multiple seed. Defaults to False.
-        bottom_y(float, optional): Lower y bound. Default to None.
     """
     # Je veux un trait part participant.
     # Trait de couleur différentes en fonction du label des participants.
@@ -465,9 +435,7 @@ def plot_reput_overtime(
             Line2D([0], [0], color=c, lw=2, label=l),
         )
         # Rajouter içi une première étape ou la réput est à 1.
-        reput[l] = load_mean_reput_on_label_overtime(
-            path, label=l, emitter_label=emitter_label, multiseed=multiseed
-        )
+        reput[l] = load_mean_reput_on_label_overtime(path, label=l, multiseed=multiseed)
         for r in reput[l].values():
             r.insert(0, 1.0)
             x_len = len(r) + 1
@@ -491,7 +459,7 @@ def plot_reput_overtime(
 
     plt.tick_params(labelbottom=False)
     bot, top = plt.ylim()
-    plt.ylim((bottom_y if bottom_y else bot, 1.0))
+    plt.ylim((bot, 1.0))
     # Add a legend
 
     ax.legend(handles=legend_elements, loc="lower left")
@@ -508,8 +476,6 @@ def plot_mean_reput_overtime(
     labels_filter: List[str] = [],
     font_size: int = 12,
     outage: List[Tuple[float, float]] = [],
-    y_min: float = None,
-    fr: bool = False,
     multiseed=False,
 ):
     """Plot participants reputation overtime.
@@ -521,7 +487,6 @@ def plot_mean_reput_overtime(
         labels_filter (List[str], optional): If specified only show participants with one of the specified string in their label.
         fontsize (int, optional): Fontsize used in the graph. Defaults to 12.
         outage (List[Tuple[float,float]]) : Put an emphasis on the forced outage if there are some.
-        y_min (float, optional): bottom y on the plot scope.
         multiseed (bool, optional): True if there are multiple seed. Defaults to False.
     """
     # Je veux un trait part participant.
@@ -553,15 +518,7 @@ def plot_mean_reput_overtime(
             m = _p_markers.pop()
             ls = "-"
         legend_elements.append(
-            Line2D(
-                [0],
-                [0],
-                color=c,
-                linestyle=ls,
-                marker=m,
-                lw=2,
-                label=label_in_french(l) if fr else l,
-            ),
+            Line2D([0], [0], color=c, linestyle=ls, marker=m, lw=2, label=l),
         )
         # Rajouter içi une première étape ou la réput est à 1.
         reput_values = load_mean_reput_on_label_overtime(
@@ -579,26 +536,18 @@ def plot_mean_reput_overtime(
     ax.set(
         # axisbelow=True,  # Hide the grid behind plot objects
         title=title,
-        xlabel="Intervalle de temps" if fr else "Time period",
-        ylabel="Réputation des InPs" if fr else "Peers reputation",
+        xlabel="Time periods",
+        ylabel="Peers reputation",
     )
-
     if outage:
         add_outage_on_plot(
-            plt,
-            ax,
-            outage,
-            simulation_end=simulation_lenght(path, multiseed),
-            loc="best",
-            fr=fr,
+            plt, ax, outage, simulation_end=simulation_lenght(path, multiseed)
         )
 
     ax.set_xticks([i for i in range(0, simulation_lenght(path, multiseed) + 1)])
 
     plt.tick_params(labelbottom=False)
     bot, top = plt.ylim()
-    if y_min:
-        bot = y_min
     plt.ylim((bot, 1.0))
     # Add a legend
 

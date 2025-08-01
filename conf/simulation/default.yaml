@@ -24,9 +24,6 @@ r_sample_nb: 15
 # Wether to use a the reputation system for the simulation
 reput: True
 # ---------------------------------------------------------
-# Wether similarity should be used in the reputation system
-similarity: True
-# ---------------------------------------------------------
 # Wether Fuzzy logic should be used for the simulation
 fuzzy: False
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -38,14 +35,13 @@ fuzzy: False
 # to prevent a transaction overflow.
 # ---------------------------------------------------------
 # Length of each transaction
-transaction_duration: 0.25
+transaction_duration: 0.025
 # ---------------------------------------------------------
 # Numer of simultaneous interactions that a peer can handle.
 capacity: 10.0
 # ---------------------------------------------------------
 # Number of interactions that a single peer will **request** over the course of the simulation.
 # peer_interactions: 2000
-# peer_interactions: 300
 peer_interactions: 150
 # -------------s--------------------------------------------
 # Rate at which a failure occur.

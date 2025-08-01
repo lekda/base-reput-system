@@ -28,6 +28,16 @@ defaults:
   - simulation/environment: base
   - simulation: default
   - topology: default
+  - topology/access_topo: base
+  - topology/access_zones:
+      - dense
+      - mild
+      - scarce
+  - topology/core_topo: base
+  - topology/core_zones:
+      - dense
+      - scarce
+      - single
   - peers:
       - outage
       - good

@@ -1,7 +1,5 @@
-# Exclude manuscripts graphs 
-plotter/manuscrit/*
-plotter/fraicheur/*
-plotter/similarité/*
+
+
 
 # Exclude linter contents
 *.pylintrc

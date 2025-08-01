@@ -37,7 +37,7 @@ def exponential_decay(
     size = len(transactions)
     # Broken if lambda is set at 0 which SHOULD NOT happen,
     for i, t in enumerate(transactions):
-        t.weight = lmbda ** (size - (i + 1))
+        t.weight = lmbda ** (size - i + 1)
     return transactions
 
     # Old non fuzzy behavior.

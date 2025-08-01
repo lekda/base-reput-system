@@ -9,7 +9,6 @@ from copy import deepcopy
 from pathlib import Path
 from turtle import color
 from typing import Dict, Iterator, List, OrderedDict, Tuple, Optional, Any
-from collections import defaultdict
 
 # Matplotlib
 import matplotlib.pyplot as plt
@@ -29,7 +28,6 @@ from omegaconf import ListConfig
 from plot_utils import (
     load_participants_interactions,
     load_participants_interactions_overtime,
-    load_interactions_from_label_overtime,
     colors,
     markers,
     edge_colors,
@@ -104,68 +102,6 @@ def plot_per_peer_interactions(
         ylabel="Total number of interactions",
     )
 
-    plt.show()
-
-
-def plot_specific_peer_interactions(
-    path: str,
-    peer_label: str = "",
-    title: str = "Interactions per peer over the full simulation",
-    out_path: str = "",
-    font_size: int = 12,
-    multiseed=False,
-):
-    """Ordered stick graph of the peer total number of interactions.
-
-    Args:
-        path (str): Path to extract results from.
-        peer_label (str): Source peer label.
-        title (str, optional): Name of the plot. Defaults to "".
-        out_path (str, optional): file in which the plot should be saved. Defaults to "".
-        fontsize (int, optional): Fontsize used in the graph. Defaults to 12.
-        multiseed (bool, optional): True if there are multiple seed. Defaults to False.
-    """
-
-    l_colors = deepcopy(colors)
-
-    overtime_interactions = load_interactions_from_label_overtime(
-        Path(path), i_labels=[peer_label], multiseed=multiseed
-    )
-    res = defaultdict(int)
-    for d in [
-        list(inter.values())[0] for inter in list(overtime_interactions.values())
-    ]:
-        for k, v in d.items():
-            res[k] += v
-
-    handles: List[Patch] = []
-    fig, ax = plt.subplots()
-
-    i: int = 0
-    ### Juste un barplot sorted en fait ?
-    y = list(res.values())
-    c = l_colors.pop(0)
-    y.sort(reverse=True)
-    ax.bar(np.arange(len(y)), y, color=c)  # ajouter couleur içi
-
-    plt.tick_params(
-        axis="x",  # changes apply to the x-axis
-        which="both",  # both major and minor ticks are affected
-        bottom=False,  # ticks along the bottom edge are off
-        top=False,  # ticks along the top edge are off
-        labelbottom=False,
-    )  # labels along the bottom edge are off
-
-    ax.legend(
-        handles=handles,
-        loc="upper right",
-    )
-    ax.set(
-        axisbelow=True,  # Hide the grid behind plot objects
-        title=title,
-        xlabel="Peer",
-        ylabel="Total number of interactions",
-    )
     plt.show()
 
 

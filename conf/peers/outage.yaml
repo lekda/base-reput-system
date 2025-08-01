@@ -1,17 +1,14 @@
 outage:
   _target_: reput.peer.Peer
   behavior:
-    0.0: 0.95
-    6.0: 0.0
-    10.0: 0.95
-  lying_behavior:
-    0.0: []
+    0.0: 0.99
+    2.0: 0.0
+    2.5: 0.99
   transaction_duration: ${simulation.transaction_duration}
   total_capacity: ${simulation.capacity}
   breaking_rate: ${simulation.breaking_rate}
   peer_interactions: ${simulation.peer_interactions}
   initial_reput: ${simulation.initial_reput}
-  enable_similarity: ${simulation.similarity}
   transaction_type: ${transaction_selector:${simulation.fuzzy}}
   forgiveness_delay: ${simulation.forgiveness_delay}
   label: "outage"

@@ -1,4 +1,4 @@
-from typing import List, Dict, Tuple, Any, Callable
+from typing import List, Dict, Tuple, Any
 from pathlib import Path
 from copy import deepcopy
 import json
@@ -226,29 +226,13 @@ def get_labels_stats_overtime(
     return {k: get_labels_stats(v) for k, v in global_stats_overtime.items()}
 
 
-def get_metric_overtime(env: Environment, metric: str):
-    """Return a matrix of each participants opinions on other participants using a specific metric.
-
-    Args:
-        env (Environment): Environment used for the simulation
-        metric (str): Observed metric. SHALL take of the following vallues ["reputation","trust","similarity]
-
-    Returns:
-        _type_: Peer x Peer matrix with the specified metric for the request.
-    """
-    data_source: Dict[str, Dict[str, Dict[Peer, Dict[Peer, float]]]] = {
-        "reputation": env.reput_snapshots,
-        "trust": env.trust_snapshots,
-        "similarity": env.similarity_snapshots,
-        "interactions": env.interactions_snapshots,
-    }
-
-    metric_over_time: Dict[str, Dict[Peer, Dict[Peer, float]]] = {}
-    for k1, v1 in data_source[metric].items():
-        metric_over_time[k1] = {}
+def get_reputation_overtime(env: Environment):
+    reputation_over_time: Dict[str, Dict[Peer, Dict[Peer, float]]] = {}
+    for k1, v1 in env.reput_snapshots.items():
+        reputation_over_time[k1] = {}
         for k2, v2 in v1.items():
-            metric_over_time[k1][k2.id] = {k3.id: v3 for k3, v3 in v2.items()}
-    return metric_over_time
+            reputation_over_time[k1][k2.id] = {k3.id: v3 for k3, v3 in v2.items()}
+    return reputation_over_time
 
 
 def print_stats(
@@ -275,14 +259,11 @@ def print_stats(
 
 
 def print_stats_overtime(env: Environment):
-    stats_overtime = get_global_stats_overtime(env, nb_steps=env.sim_length)
+    stats_overtime = get_global_stats_overtime(env,nb_steps=env.sim_length)
     params: Dict[str, Any] = {
         "labels_stats": get_labels_stats_overtime(stats_overtime),
         "peer_stats": {k: change_peer_to_id(v) for k, v in stats_overtime.items()},
-        "peer_reputation": get_metric_overtime(env, "reputation"),
-        "peer_trust": get_metric_overtime(env, "trust"),
-        "peer_similarity": get_metric_overtime(env, "similarity"),
-        "peer_initiated_interactions": get_metric_overtime(env, "interactions"),
+        "peer_reputation": get_reputation_overtime(env),
     }
 
     json.dump(
@@ -295,5 +276,4 @@ def print_stats_overtime(env: Environment):
 def print_all_stats(env: Environment, out_path: str = ""):
     print_stats(get_global_stats(env), get_global_control_stats(env))
     print_stats_overtime(env)
-    if env.topology:
-        log_ans_dropped_transactions(env)
+    log_ans_dropped_transactions(env)
